@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">CHEF OS</string>
+    <string name="login_title">Masuk CHEF OS</string>
+    <string name="username">Username</string>
+    <string name="password">Kata sandi</string>
+    <string name="login">Masuk</string>
+</resources>
