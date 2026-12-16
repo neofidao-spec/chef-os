@@ -552,7 +552,7 @@ class ChefRepository(private val db: ChefDatabase) {
                             when (rowCursor.getType(i)) {
                                 Cursor.FIELD_TYPE_NULL -> row.put(columns[i], JSONObject.NULL)
                                 Cursor.FIELD_TYPE_INTEGER -> row.put(columns[i], rowCursor.getLong(i))
-                                Cursor.FIELD_TYPE_REAL -> row.put(columns[i], rowCursor.getDouble(i))
+                                Cursor.FIELD_TYPE_FLOAT -> row.put(columns[i], rowCursor.getDouble(i))
                                 else -> row.put(columns[i], rowCursor.getString(i))
                             }
                         }
