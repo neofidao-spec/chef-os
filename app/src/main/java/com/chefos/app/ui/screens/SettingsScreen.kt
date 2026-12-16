@@ -189,6 +189,8 @@ fun SettingsScreen(repository: ChefRepository, refresh: Int) {
                     val current = editingUser
                     if (username.isBlank() || displayName.isBlank()) {
                         message = "Username dan nama wajib diisi"
+                    } else if (current == null && password.isBlank()) {
+                        message = "Kata sandi wajib diisi untuk pengguna baru"
                     } else {
                         scope.launch {
                             val hash = if (password.isBlank()) current?.passwordHash ?: PasswordHash.hash(password) else PasswordHash.hash(password)

@@ -7,18 +7,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Inventory
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.RestaurantMenu
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SupportAgent
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.chefos.app.data.entity.User
 import com.chefos.app.ui.components.ScreenScaffold
 
 data class ModuleItem(
@@ -37,7 +36,9 @@ data class ModuleItem(
 
 @Composable
 fun MoreScreen(
-    onNavigate: (String) -> Unit
+    currentUser: User,
+    onNavigate: (String) -> Unit,
+    onLogout: () -> Unit
 ) {
     val modules = listOf(
         ModuleItem("Produksi", "Rencana dan eksekusi produksi", "production", Icons.Filled.Build),
@@ -59,6 +60,7 @@ fun MoreScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
+            Text("${currentUser.displayName} • ${currentUser.role}", style = MaterialTheme.typography.bodySmall)
             modules.forEach { module ->
                 Card(modifier = Modifier.fillMaxWidth().clickable { onNavigate(module.route) }) {
                     Row(Modifier.padding(16.dp)) {
@@ -70,6 +72,7 @@ fun MoreScreen(
                     }
                 }
             }
+            Button(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text("Keluar") }
         }
     }
 }

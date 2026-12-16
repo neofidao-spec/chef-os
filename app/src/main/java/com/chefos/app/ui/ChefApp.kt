@@ -113,7 +113,7 @@ fun ChefApp() {
                 "menu" -> MenuScreen(repository, refresh)
                 "assistant" -> AssistantScreen(repository, refresh)
                 "settings" -> SettingsScreen(repository, refresh)
-                "more" -> MoreScreen { screen = it }
+                "more" -> MoreScreen(currentUser, { screen = it }, { user = null; screen = "dashboard" })
                 else -> ModulePlaceholder(
                     title = when (screen) {
                         "production" -> "Produksi"

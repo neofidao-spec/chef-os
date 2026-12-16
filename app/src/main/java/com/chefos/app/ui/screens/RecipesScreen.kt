@@ -227,12 +227,12 @@ fun RecipesScreen(repository: ChefRepository, refresh: Int) {
                     if (lines.isEmpty()) {
                         Text("Belum ada baris bahan.")
                     } else {
-                        lines.forEach { line ->
+                        lines.forEachIndexed { index, line ->
                             val ing = ingredients.firstOrNull { it.id == line.ingredientId }
                             Card(Modifier.fillMaxWidth()) {
                                 Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text("${ing?.name ?: "Bahan"} • ${line.quantity} ${line.unit}")
-                                    TextButton(onClick = { lines = lines.filterNot { it.id == line.id } }) { Text("Hapus") }
+                                    TextButton(onClick = { lines = lines.toMutableList().apply { removeAt(index) } }) { Text("Hapus") }
                                 }
                             }
                         }

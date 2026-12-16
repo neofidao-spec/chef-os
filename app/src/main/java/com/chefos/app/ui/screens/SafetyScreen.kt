@@ -1,6 +1,7 @@
 package com.chefos.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,8 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -55,10 +58,14 @@ fun SafetyScreen(repository: ChefRepository, refresh: Int) {
     var unit by remember { mutableStateOf("C") }
     var result by remember { mutableStateOf("ok") }
     var corrective by remember { mutableStateOf("") }
+    var tempEmployee by remember { mutableStateOf<Long?>(null) }
+    var tempMenu by remember { mutableStateOf(false) }
 
     var cleanArea by remember { mutableStateOf("Dapur") }
     var cleanTask by remember { mutableStateOf("") }
     var cleanAt by remember { mutableStateOf(Time.today()) }
+    var cleanEmployee by remember { mutableStateOf<Long?>(null) }
+    var cleanMenu by remember { mutableStateOf(false) }
 
     var limitArea by remember { mutableStateOf("Dapur") }
     var limitParameter by remember { mutableStateOf("Suhu pendingin") }
@@ -116,7 +123,7 @@ fun SafetyScreen(repository: ChefRepository, refresh: Int) {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text("${log.processArea} • ${log.parameter}: ${log.temperature} ${log.unit}", fontWeight = FontWeight.SemiBold)
-                        Text("${log.checkedAt} • hasil: ${log.result}", style = MaterialTheme.typography.bodySmall)
+                        Text("${log.checkedAt} • hasil: ${log.result} • ${employees.firstOrNull { it.id == log.employeeId }?.name ?: "Tanpa staf"}", style = MaterialTheme.typography.bodySmall)
                         if (log.correctiveAction.isNotBlank()) Text("Tindakan: ${log.correctiveAction}", style = MaterialTheme.typography.bodySmall)
                     }
                 }
@@ -127,7 +134,7 @@ fun SafetyScreen(repository: ChefRepository, refresh: Int) {
                     Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
                             Text("${log.area} • ${log.task}", fontWeight = FontWeight.SemiBold)
-                            Text("${log.scheduledAt} • ${log.status}", style = MaterialTheme.typography.bodySmall)
+                            Text("${log.scheduledAt} • ${log.status} • ${employees.firstOrNull { it.id == log.employeeId }?.name ?: "Tanpa staf"}", style = MaterialTheme.typography.bodySmall)
                         }
                         if (log.status != "done") {
                             TextButton(onClick = {
@@ -168,6 +175,16 @@ fun SafetyScreen(repository: ChefRepository, refresh: Int) {
                         OutlinedTextField(value = result, onValueChange = { result = it }, label = { Text("Hasil") }, modifier = Modifier.weight(1f))
                     }
                     OutlinedTextField(value = corrective, onValueChange = { corrective = it }, label = { Text("Tindakan korektif") }, modifier = Modifier.fillMaxWidth())
+                    Box(Modifier.fillMaxWidth()) {
+                        Button(onClick = { tempMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Staf: ${employees.firstOrNull { it.id == tempEmployee }?.name ?: "Pilih staf"}")
+                        }
+                        DropdownMenu(expanded = tempMenu, onDismissRequest = { tempMenu = false }) {
+                            employees.forEach { item ->
+                                DropdownMenuItem(text = { Text(item.name) }, onClick = { tempEmployee = item.id; tempMenu = false })
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -184,7 +201,7 @@ fun SafetyScreen(repository: ChefRepository, refresh: Int) {
                                     temperature = temp,
                                     unit = unit.ifBlank { "C" },
                                     checkedAt = Time.now(),
-                                    employeeId = employees.firstOrNull()?.id,
+                                    employeeId = tempEmployee,
                                     result = result.ifBlank { "ok" },
                                     correctiveAction = corrective,
                                     createdAt = Time.now()
@@ -210,6 +227,16 @@ fun SafetyScreen(repository: ChefRepository, refresh: Int) {
                     OutlinedTextField(value = cleanArea, onValueChange = { cleanArea = it }, label = { Text("Area") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = cleanTask, onValueChange = { cleanTask = it }, label = { Text("Tugas") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = cleanAt, onValueChange = { cleanAt = it }, label = { Text("Jadwal") }, modifier = Modifier.fillMaxWidth())
+                    Box(Modifier.fillMaxWidth()) {
+                        Button(onClick = { cleanMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text("Staf: ${employees.firstOrNull { it.id == cleanEmployee }?.name ?: "Pilih staf"}")
+                        }
+                        DropdownMenu(expanded = cleanMenu, onDismissRequest = { cleanMenu = false }) {
+                            employees.forEach { item ->
+                                DropdownMenuItem(text = { Text(item.name) }, onClick = { cleanEmployee = item.id; cleanMenu = false })
+                            }
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -223,7 +250,7 @@ fun SafetyScreen(repository: ChefRepository, refresh: Int) {
                                     area = cleanArea.ifBlank { "Dapur" },
                                     task = cleanTask.trim(),
                                     scheduledAt = cleanAt,
-                                    employeeId = employees.firstOrNull()?.id,
+                                    employeeId = cleanEmployee,
                                     status = "scheduled",
                                     createdAt = Time.now()
                                 )

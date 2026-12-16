@@ -32,8 +32,8 @@ fun LoginScreen(
     repository: ChefRepository,
     onLogin: (User) -> Unit
 ) {
-    var username by remember { mutableStateOf("exec") }
-    var password by remember { mutableStateOf("chefos123") }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -93,7 +93,7 @@ fun LoginScreen(
         }
         Spacer(Modifier.height(16.dp))
         Text(
-            "Demo: exec / chefos123\nAdmin: admin / Admin@12345",
+            "Data disimpan offline di perangkat ini.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

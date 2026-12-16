@@ -46,6 +46,7 @@ fun ProductionScreen(repository: ChefRepository, refresh: Int) {
     var recipes by remember { mutableStateOf<List<Recipe>>(emptyList()) }
     var records by remember { mutableStateOf<Map<Long, com.chefos.app.data.entity.ProductionRecord>>(emptyMap()) }
     var showAdd by remember { mutableStateOf(false) }
+    var recipeMenu by remember { mutableStateOf(false) }
     var executePlan by remember { mutableStateOf<ProductionPlan?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
 
@@ -129,8 +130,16 @@ fun ProductionScreen(repository: ChefRepository, refresh: Int) {
             text = {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.fillMaxWidth()) {
-                        Button(onClick = { recipeId = recipes.firstOrNull()?.id; /* placeholder dropdown below */ }, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (recipeId == null) "Pilih resep" else recipeName(recipeId!!))
+                        Button(onClick = { recipeMenu = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (recipeId == null) "Pilih resep" else recipeName(recipeId))
+                        }
+                        DropdownMenu(expanded = recipeMenu, onDismissRequest = { recipeMenu = false }) {
+                            recipes.forEach { item ->
+                                DropdownMenuItem(text = { Text("${item.name} (${item.code})") }, onClick = {
+                                    recipeId = item.id
+                                    recipeMenu = false
+                                })
+                            }
                         }
                     }
                     OutlinedTextField(value = planDate, onValueChange = { planDate = it }, label = { Text("Tanggal") }, modifier = Modifier.fillMaxWidth())
@@ -138,14 +147,6 @@ fun ProductionScreen(repository: ChefRepository, refresh: Int) {
                     OutlinedTextField(value = station, onValueChange = { station = it }, label = { Text("Staasi") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = eventName, onValueChange = { eventName = it }, label = { Text("Event") }, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = notes, onValueChange = { notes = it }, label = { Text("Catatan") }, modifier = Modifier.fillMaxWidth())
-                    Text("Pilih resep lewat daftar di bawah.", style = MaterialTheme.typography.bodySmall)
-                    if (recipes.isEmpty()) {
-                        Text("Tambahkan resep terlebih dahulu.", color = MaterialTheme.colorScheme.error)
-                    } else {
-                        recipes.take(30).forEach { item ->
-                            TextButton(onClick = { recipeId = item.id }) { Text("${item.name} (${item.code})") }
-                        }
-                    }
                 }
             },
             confirmButton = {
