@@ -123,6 +123,10 @@ class ChefRepository(private val db: ChefDatabase) {
         db.recipes().delete(id)
     }
 
+    suspend fun updateRecipe(recipe: Recipe) = withContext(Dispatchers.IO) {
+        db.recipes().update(recipe.copy(updatedAt = Time.now()))
+    }
+
     suspend fun addMenuItem(item: MenuItem): Long = withContext(Dispatchers.IO) {
         db.menuItems().insert(item)
     }

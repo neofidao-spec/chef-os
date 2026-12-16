@@ -20,9 +20,11 @@ import androidx.compose.ui.platform.LocalContext
 import com.chefos.app.ChefApplication
 import com.chefos.app.data.entity.User
 import com.chefos.app.ui.screens.DashboardScreen
+import com.chefos.app.ui.screens.InventoryScreen
 import com.chefos.app.ui.screens.LoginScreen
 import com.chefos.app.ui.screens.MoreScreen
 import com.chefos.app.ui.screens.ModulePlaceholder
+import com.chefos.app.ui.screens.ReportsScreen
 
 @Composable
 fun ChefApp() {
@@ -91,8 +93,8 @@ fun ChefApp() {
             when (screen) {
                 "dashboard" -> DashboardScreen(repository, refresh)
                 "recipes" -> ModulePlaceholder("Resep", "CRUD resep dan biaya porsi")
-                "inventory" -> ModulePlaceholder("Inventori", "Stok, batch, dan opname")
-                "reports" -> ModulePlaceholder("Laporan", "Ringkasan dan analisis")
+                "inventory" -> InventoryScreen(repository, refresh)
+                "reports" -> ReportsScreen(repository, refresh)
                 "more" -> MoreScreen { screen = it }
                 else -> ModulePlaceholder(
                     title = when (screen) {
