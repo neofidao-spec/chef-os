@@ -511,7 +511,7 @@ class ChefRepository(private val db: ChefDatabase) {
         preferredBatchId: Long? = null
     ): Long = withContext(Dispatchers.IO) {
         val batches = db.stockBatches().byIngredient(ingredientId)
-        val batch = if (preferredBatchId != null) batches.firstOrNull { it.id == preferredBatchId } else batches.sortedBy { it.expiryDate ?: "9999-99-99" }.firstOrNull()
+        val batch: StockBatch = if (preferredBatchId != null) batches.firstOrNull { it.id == preferredBatchId } else batches.sortedBy { it.expiryDate ?: "9999-99-99" }.firstOrNull()
             ?: return@withContext 0L
         if (batch.quantity + 0.0001 < quantity) return@withContext 0L
         val remaining = batch.quantity - quantity

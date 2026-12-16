@@ -79,8 +79,8 @@ fun PurchasingScreen(repository: ChefRepository, refresh: Int) {
         itemsByPo = loaded
     }
 
-    val supplierName = { id: Long -> suppliers.firstOrNull { it.id == id }?.name ?: "Supplier" }
-    val ingredientName = { id: Long -> ingredients.firstOrNull { it.id == id }?.name ?: "Bahan" }
+    val supplierLabel = { id: Long -> suppliers.firstOrNull { it.id == id }?.name ?: "Supplier" }
+    val ingredientLabel = { id: Long -> ingredients.firstOrNull { it.id == id }?.name ?: "Bahan" }
 
     ScreenScaffold(
         title = "Pembelian",
@@ -204,7 +204,7 @@ fun PurchasingScreen(repository: ChefRepository, refresh: Int) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.fillMaxWidth()) {
                         Button(onClick = { menuSupplier = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (supplierId == null) "Pilih supplier" else supplierName(supplierId!!))
+                            Text(if (supplierId == null) "Pilih supplier" else supplierLabel(supplierId!!))
                         }
                         DropdownMenu(expanded = menuSupplier, onDismissRequest = { menuSupplier = false }) {
                             suppliers.forEach { item ->
@@ -214,7 +214,7 @@ fun PurchasingScreen(repository: ChefRepository, refresh: Int) {
                     }
                     Box(Modifier.fillMaxWidth()) {
                         Button(onClick = { menuIngredient = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (ingredientId == null) "Pilih bahan" else ingredientName(ingredientId!!))
+                            Text(if (ingredientId == null) "Pilih bahan" else ingredientLabel(ingredientId!!))
                         }
                         DropdownMenu(expanded = menuIngredient, onDismissRequest = { menuIngredient = false }) {
                             ingredients.forEach { item ->
@@ -241,6 +241,7 @@ fun PurchasingScreen(repository: ChefRepository, refresh: Int) {
                         scope.launch {
                             val ingredient = ingredients.firstOrNull { it.id == iid }!!
                             val item = PurchaseOrderItem(
+                                poId = 0,
                                 ingredientId = iid,
                                 quantity = qty,
                                 unit = ingredient.unit,
