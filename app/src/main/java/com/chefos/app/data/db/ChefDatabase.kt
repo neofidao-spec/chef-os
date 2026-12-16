@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.chefos.app.data.dao.*
 import com.chefos.app.data.entity.*
 
@@ -51,6 +52,9 @@ abstract class ChefDatabase : RoomDatabase() {
     abstract fun operationalExpenses(): OperationalExpenseDao
     abstract fun settings(): SettingDao
     abstract fun auditLogs(): AuditLogDao
+
+    fun readableDatabase(): SupportSQLiteDatabase = openHelper.readableDatabase
+    fun writableDatabase(): SupportSQLiteDatabase = openHelper.writableDatabase
 
     companion object {
         @Volatile private var instance: ChefDatabase? = null

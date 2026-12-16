@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
@@ -57,6 +60,9 @@ fun SettingsScreen(repository: ChefRepository, refresh: Int) {
 
     var settingKey by remember { mutableStateOf("") }
     var settingValue by remember { mutableStateOf("") }
+    var restoreJson by remember { mutableStateOf("") }
+    var showRestore by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     LaunchedEffect(repository, refresh) {
         users = repository.users()
@@ -86,6 +92,18 @@ fun SettingsScreen(repository: ChefRepository, refresh: Int) {
                     Spacer(Modifier.width(4.dp))
                     Text("Setelan")
                 }
+                TextButton(onClick = {
+                    scope.launch {
+                        val json = repository.backupJson()
+                        val clipboard = context.getSystemService(ClipboardManager::class.java)
+                        clipboard.setPrimaryClip(ClipData.newPlainText("CHEF OS backup", json))
+                        message = "Backup disalin ke klipboard (${json.length} karakter)"
+                    }
+                }) { Text("Backup") }
+                TextButton(onClick = {
+                    restoreJson = ""
+                    showRestore = true
+                }) { Text("Restore") }
             }
         }
     ) { padding ->
@@ -221,6 +239,47 @@ fun SettingsScreen(repository: ChefRepository, refresh: Int) {
                 }) { Text("Simpan") }
             },
             dismissButton = { TextButton(onClick = { showAddSetting = false }) { Text("Batal") } }
+        )
+    }
+
+    if (showRestore) {
+        AlertDialog(
+            onDismissRequest = { showRestore = false },
+            title = { Text("Restore data") },
+            text = {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Tempel hasil Backup dari perangkat lain atau backup lama. Semua tabel akan diganti.", style = MaterialTheme.typography.bodySmall)
+                    OutlinedTextField(
+                        value = restoreJson,
+                        onValueChange = { restoreJson = it },
+                        label = { Text("JSON backup") },
+                        modifier = Modifier.fillMaxWidth().height(240.dp),
+                        maxLines = 20
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    if (restoreJson.isBlank()) {
+                        message = "Tempel JSON backup dulu"
+                    } else {
+                        scope.launch {
+                            val ok = repository.restoreJson(restoreJson)
+                            if (ok) {
+                                restoreJson = ""
+                                showRestore = false
+                                users = repository.users()
+                                audit = repository.auditLogs()
+                                settings = repository.settings()
+                                message = "Data berhasil dipulihkan"
+                            } else {
+                                message = "Gagal restore: JSON tidak valid"
+                            }
+                        }
+                    }
+                }) { Text("Restore") }
+            },
+            dismissButton = { TextButton(onClick = { showRestore = false }) { Text("Batal") } }
         )
     }
 }

@@ -1,5 +1,6 @@
 package com.chefos.app.data.repo
 
+import android.database.Cursor
 import com.chefos.app.data.PasswordHash
 import com.chefos.app.data.Time
 import com.chefos.app.data.db.ChefDatabase
@@ -9,6 +10,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
+import org.json.JSONArray
+import org.json.JSONObject
 
 data class LineCost(
     val ingredientName: String,
@@ -528,5 +531,90 @@ class ChefRepository(private val db: ChefDatabase) {
                 0, ingredientId, target.id, quantity, unit, cost, category, reason, station, date, corrective, recordedBy, Time.now()
             )
         )
+    }
+
+    suspend fun backupJson(): String = withContext(Dispatchers.IO) {
+        val readable = db.readableDatabase()
+        val root = JSONObject()
+        root.put("version", 1)
+        root.put("exportedAt", Time.now())
+        val tables = JSONArray()
+        readable.query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'room_%' AND name <> 'android_metadata'").use { cursor ->
+            val names = mutableListOf<String>()
+            while (cursor.moveToNext()) names += cursor.getString(0)
+            for (table in names) {
+                val rows = JSONArray()
+                readable.query("SELECT * FROM \"$table\"").use { rowCursor ->
+                    val columns = Array(rowCursor.columnCount) { rowCursor.getColumnName(it) }
+                    while (rowCursor.moveToNext()) {
+                        val row = JSONObject()
+                        for (i in columns.indices) {
+                            when (rowCursor.getType(i)) {
+                                Cursor.FIELD_TYPE_NULL -> row.put(columns[i], JSONObject.NULL)
+                                Cursor.FIELD_TYPE_INTEGER -> row.put(columns[i], rowCursor.getLong(i))
+                                Cursor.FIELD_TYPE_REAL -> row.put(columns[i], rowCursor.getDouble(i))
+                                else -> row.put(columns[i], rowCursor.getString(i))
+                            }
+                        }
+                        rows.put(row)
+                    }
+                }
+                val tableObject = JSONObject()
+                tableObject.put("name", table)
+                tableObject.put("rows", rows)
+                tables.put(tableObject)
+            }
+        }
+        root.put("tables", tables)
+        root.toString()
+    }
+
+    suspend fun restoreJson(json: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val root = JSONObject(json)
+            val tables = root.optJSONArray("tables") ?: return@withContext false
+            val writable = db.writableDatabase()
+            writable.beginTransaction()
+            try {
+                for (t in 0 until tables.length()) {
+                    val tableObject = tables.getJSONObject(t)
+                    val table = tableObject.getString("name")
+                    writable.execSQL("DELETE FROM \"$table\"")
+                    val rows = tableObject.getJSONArray("rows")
+                    for (r in 0 until rows.length()) {
+                        val row = rows.getJSONObject(r)
+                        val columns = mutableListOf<String>()
+                        val marks = mutableListOf<String>()
+                        val args = mutableListOf<Any?>()
+                        val keys = row.keys()
+                        while (keys.hasNext()) {
+                            val key = keys.next()
+                            columns += key
+                            marks += "?"
+                            val value = row.opt(key)
+                            args += when (value) {
+                                JSONObject.NULL -> null
+                                is Long -> value
+                                is Double -> value
+                                is Int -> value.toLong()
+                                is String -> value
+                                else -> value.toString()
+                            }
+                        }
+                        if (columns.isEmpty()) continue
+                        val sql = "INSERT INTO \"$table\" (${columns.joinToString(",") { "\"$it\"\"" }}) VALUES (${marks.joinToString(",")})"
+                        writable.execSQL(sql, args.toTypedArray())
+                    }
+                }
+                writable.setTransactionSuccessful()
+                true
+            } catch (e: Exception) {
+                false
+            } finally {
+                writable.endTransaction()
+            }
+        } catch (e: Exception) {
+            false
+        }
     }
 }
