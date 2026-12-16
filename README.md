@@ -1,18 +1,35 @@
 # CHEF OS — Android (Kotlin + Compose + Room)
 
-Aplikasi dapur offline untuk Android dengan data lokal di Room. Proyek ini ditulis native Kotlin dan dikompilasi lewat GitHub Actions.
+Aplikasi dapur offline untuk Android dengan data lokal di Room. Proyek native Kotlin dikompilasi lewat GitHub Actions.
 
 ## Status build
 
 - Workflow: `.github/workflows/build-apk.yml`
-- Run terakhir yang berhasil: `49865193519`
+- Run terakhir yang berhasil: `49877859469`
 - Hasil: **BUILD SUCCESS**
 - APK: `app-debug.apk`
-- Ukuran: 16,481,355 bytes (~15,7 MB)
-- SHA-256: `24605aca4d74f15bada68d2295fdaaa1baec8bd02ad6b78f200cdf4256636f1c`
+- Ukuran: 16.777.095 bytes (~16,0 MB)
+- SHA-256: `3b5b982e332dc1c97eb194ed3261b6abc4d83d668a9b0c454ecb051bbd6fa723`
 - File lokal: `releases/chefos-debug-1.0.0.apk`
 
 APK ini **debug build** dan belum ditandatangani untuk rilis. Untuk distribusi luar, perlu release signing dengan keystore sendiri.
+
+## Semua modul yang sudah ada layar
+
+- Dasar: dashboard ringkasan penjualan, biaya, stok, tugas, dan safety.
+- Resep: membuat resep, mengelola bahan, melihat biaya per hasil.
+- Inventori: daftar bahan/batch dan penambahan stok.
+- Laporan: ringkasan harian, pengeluaran operasional, dan waste.
+- Produksi: rencana produksi dan eksekusi dengan pengurangan stok.
+- Pembelian: supplier, pesanan (PO), dan penerimaan semua barang.
+- Keamanan pangan: catatan suhu, checklist kebersihan, dan batas aman.
+- Karyawan: karyawan, tugas, absensi, training, dan shift.
+- Waste: catatan pemborosan dengan pengurangan stok otomatis.
+- Menu: katalog menu, biaya/margin, dan catatan penjualan.
+- Asisten dapur: panduan offline pencarian.
+- Pengaturan: pengguna, audit, setelan, backup JSON, dan restore JSON.
+
+Backup menyalin JSON ke clipboard. Restore menempelkan JSON yang sama; semua tabel akan diganti dalam satu transaksi.
 
 ## Cara build
 
@@ -27,33 +44,23 @@ APK hasilnya ada di `app/build/outputs/apk/debug/app-debug.apk`.
 Di GitHub Actions:
 
 ```bash
-gh run download 49865193519 -n chefos-debug-apk -D .
+gh run download 49877859469 -n chefos-debug-apk -D .
 ```
 
 ## Cara pasang
 
 1. Kirim `chefos-debug-1.0.0.apk` ke HP.
-2. Di HP, izinkan instalasi aplikasi dari sumber tidak dikenal untuk aplikasi file manager/browser yang dipakai.
+2. Izinkan instalasi aplikasi dari sumber tidak dikenal untuk file manager/browser yang dipakai.
 3. Buka APK dan instal.
-4. Buka CHEF OS, masuk dengan akun demo. Data demo di-seed otomatis saat pertama kali dibuka.
+4. Buka CHEF OS dan masuk dengan akun demo. Data demo di-seed otomatis saat pertama kali dibuka.
 
 Catatan: APK debug tidak memakai Play Store testing; instal manual.
 
-## Yang sudah berjalan
-
-- Login lokal dengan hash PBKDF2.
-- Dashboard ringkasan.
-- Inventori: lihat bahan/batch dan tambah stok.
-- Laporan: ringkasan pengeluaran.
-- Menu More dan navigasi bottom.
-
-## Yang masih placeholder
-
-Halaman Resep dan modul lainnya masih menampilkan placeholder, belum form/CRUD penuh. Jadi APK ini membuktikan foundation, build, dan navigasi berjalan, tetapi belum merupakan versi dengan semua modul finished. Implementasi lanjutan diperlukan untuk Resep, Produksi, Pembelian, Waste, Menu, Asisten, Keamanan, dan Pengaturan.
-
 ## Batasan
 
-- Satu perangkat, sinkronisasi multi-perangkat belum ada.
+- Satu perangkat; sinkronisasi multi-perangkat belum ada.
 - Data hanya di Room pada perangkat.
-- Belum diuji di emulator/perangkat fisik di lingkungan ini.
-- Tidak ada PDF/export lanjut di versi ini.
+- Belum diuji di emulator atau HP fisik di lingkungan ini.
+- Sebagian modul masih CRUD dasar; tidak semua punya edit/hapus di layar.
+- Backup/restore memakai salinan teks JSON ke clipboard/tempel, bukan file picker.
+- APK debug, bukan release-signed.
