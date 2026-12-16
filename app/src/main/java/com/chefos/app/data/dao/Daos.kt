@@ -46,6 +46,7 @@ interface SupplierDao {
     @Query("SELECT * FROM suppliers ORDER BY name") suspend fun all(): List<Supplier>
     @Insert suspend fun insert(supplier: Supplier): Long
     @Update suspend fun update(supplier: Supplier)
+    @Query("DELETE FROM suppliers WHERE id = :id") suspend fun delete(id: Long)
 }
 
 @Dao
@@ -153,6 +154,8 @@ interface WasteRecordDao {
 interface ShiftDao {
     @Query("SELECT * FROM shifts ORDER BY date, startTime") suspend fun all(): List<Shift>
     @Insert suspend fun insert(shift: Shift): Long
+    @Update suspend fun update(shift: Shift)
+    @Query("DELETE FROM shifts WHERE id = :id") suspend fun delete(id: Long)
 }
 
 @Dao

@@ -408,4 +408,124 @@ class ChefRepository(private val db: ChefDatabase) {
         db.productionPlans().update(plan.copy(status = "done"))
         true
     }
+
+    suspend fun addEmployee(employee: Employee): Long = withContext(Dispatchers.IO) {
+        db.employees().insert(employee.copy(createdAt = Time.now()))
+    }
+
+    suspend fun updateEmployee(employee: Employee) = withContext(Dispatchers.IO) {
+        db.employees().update(employee)
+    }
+
+    suspend fun deleteEmployee(id: Long) = withContext(Dispatchers.IO) {
+        db.employees().delete(id)
+    }
+
+    suspend fun shifts(): List<Shift> = withContext(Dispatchers.IO) { db.shifts().all() }
+
+    suspend fun addShift(shift: Shift): Long = withContext(Dispatchers.IO) {
+        db.shifts().insert(shift.copy(createdAt = Time.now()))
+    }
+
+    suspend fun productionPlans(): List<ProductionPlan> = withContext(Dispatchers.IO) { db.productionPlans().all() }
+
+    suspend fun productionPlan(id: Long): ProductionPlan? = withContext(Dispatchers.IO) { db.productionPlans().find(id) }
+
+    suspend fun addProductionPlan(plan: ProductionPlan): Long = withContext(Dispatchers.IO) {
+        db.productionPlans().insert(plan.copy(createdAt = Time.now()))
+    }
+
+    suspend fun updateProductionPlan(plan: ProductionPlan) = withContext(Dispatchers.IO) {
+        db.productionPlans().update(plan)
+    }
+
+    suspend fun deleteProductionPlan(id: Long) = withContext(Dispatchers.IO) {
+        db.productionPlans().delete(id)
+    }
+
+    suspend fun productionRecord(planId: Long): ProductionRecord? = withContext(Dispatchers.IO) {
+        db.productionRecords().byPlan(planId)
+    }
+
+    suspend fun purchaseOrders(): List<PurchaseOrder> = withContext(Dispatchers.IO) { db.purchaseOrders().all() }
+
+    suspend fun purchaseOrder(id: Long): PurchaseOrder? = withContext(Dispatchers.IO) { db.purchaseOrders().find(id) }
+
+    suspend fun purchaseOrderItems(poId: Long): List<PurchaseOrderItem> =
+        withContext(Dispatchers.IO) { db.purchaseOrderItems().forPo(poId) }
+
+    suspend fun updatePurchaseOrder(po: PurchaseOrder) = withContext(Dispatchers.IO) {
+        db.purchaseOrders().update(po)
+    }
+
+    suspend fun deletePurchaseOrder(id: Long) = withContext(Dispatchers.IO) {
+        db.purchaseOrderItems().deleteForPo(id)
+        db.purchaseOrders().delete(id)
+    }
+
+    suspend fun goodsReceivings(): List<GoodsReceiving> = withContext(Dispatchers.IO) { db.goodsReceiving().all() }
+
+    suspend fun receivingItems(grId: Long): List<ReceivingItem> =
+        withContext(Dispatchers.IO) { db.receivingItems().forGr(grId) }
+
+    suspend fun updateSupplier(supplier: Supplier) = withContext(Dispatchers.IO) {
+        db.suppliers().update(supplier)
+    }
+
+    suspend fun deleteSupplier(id: Long) = withContext(Dispatchers.IO) {
+        db.suppliers().delete(id)
+    }
+
+    suspend fun updateMenuItem(item: MenuItem) = withContext(Dispatchers.IO) {
+        db.menuItems().update(item)
+    }
+
+    suspend fun deleteMenuItem(id: Long) = withContext(Dispatchers.IO) {
+        db.menuItems().delete(id)
+    }
+
+    suspend fun addSafetyLimit(limit: SafetyLimit): Long = withContext(Dispatchers.IO) {
+        db.safetyLimits().insert(limit)
+    }
+
+    suspend fun putSetting(key: String, value: String) = withContext(Dispatchers.IO) {
+        db.settings().put(Setting(key, value, Time.now()))
+    }
+
+    suspend fun log(action: String, entity: String, entityId: Long? = null, details: String = "") =
+        withContext(Dispatchers.IO) {
+            db.auditLogs().insert(AuditLog(0, null, action, entity, entityId, details, Time.now()))
+        }
+
+    suspend fun addWasteWithStock(
+        ingredientId: Long,
+        quantity: Double,
+        unit: String,
+        cost: Double,
+        category: String,
+        reason: String,
+        station: String,
+        date: String,
+        corrective: String,
+        recordedBy: Long?,
+        preferredBatchId: Long? = null
+    ): Long = withContext(Dispatchers.IO) {
+        val batches = db.stockBatches().byIngredient(ingredientId)
+        val batch = if (preferredBatchId != null) batches.firstOrNull { it.id == preferredBatchId } else batches.sortedBy { it.expiryDate ?: "9999-99-99" }.firstOrNull()
+            ?: return@withContext 0L
+        if (batch.quantity + 0.0001 < quantity) return@withContext 0L
+        val remaining = batch.quantity - quantity
+        if (remaining > 0.001) db.stockBatches().update(batch.copy(quantity = remaining)) else db.stockBatches().delete(batch.id)
+        val unitCost = if (quantity > 0.0) cost / quantity else 0.0
+        db.inventoryTransactions().insert(
+            InventoryTransaction(
+                0, ingredientId, batch.id, "WASTE", quantity, unit, unitCost, "WASTE", null, reason, Time.now(), recordedBy
+            )
+        )
+        db.wasteRecords().insert(
+            WasteRecord(
+                0, ingredientId, batch.id, quantity, unit, cost, category, reason, station, date, corrective, recordedBy, Time.now()
+            )
+        )
+    }
 }

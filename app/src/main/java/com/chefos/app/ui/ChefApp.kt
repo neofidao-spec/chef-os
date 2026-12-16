@@ -20,12 +20,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.chefos.app.ChefApplication
 import com.chefos.app.data.entity.User
+import com.chefos.app.ui.screens.AssistantScreen
 import com.chefos.app.ui.screens.DashboardScreen
 import com.chefos.app.ui.screens.InventoryScreen
 import com.chefos.app.ui.screens.LoginScreen
 import com.chefos.app.ui.screens.MoreScreen
+import com.chefos.app.ui.screens.MenuScreen
 import com.chefos.app.ui.screens.ModulePlaceholder
+import com.chefos.app.ui.screens.ProductionScreen
+import com.chefos.app.ui.screens.PurchasingScreen
+import com.chefos.app.ui.screens.RecipesScreen
 import com.chefos.app.ui.screens.ReportsScreen
+import com.chefos.app.ui.screens.SafetyScreen
+import com.chefos.app.ui.screens.SettingsScreen
+import com.chefos.app.ui.screens.StaffScreen
+import com.chefos.app.ui.screens.WasteScreen
 
 @Composable
 fun ChefApp() {
@@ -93,9 +102,17 @@ fun ChefApp() {
         Box(Modifier.fillMaxSize().padding(padding)) {
             when (screen) {
                 "dashboard" -> DashboardScreen(repository, refresh)
-                "recipes" -> ModulePlaceholder("Resep", "CRUD resep dan biaya porsi")
+                "recipes" -> RecipesScreen(repository, refresh)
                 "inventory" -> InventoryScreen(repository, refresh)
                 "reports" -> ReportsScreen(repository, refresh)
+                "production" -> ProductionScreen(repository, refresh)
+                "purchasing" -> PurchasingScreen(repository, refresh)
+                "safety" -> SafetyScreen(repository, refresh)
+                "staff" -> StaffScreen(repository, refresh)
+                "waste" -> WasteScreen(repository, refresh)
+                "menu" -> MenuScreen(repository, refresh)
+                "assistant" -> AssistantScreen(repository, refresh)
+                "settings" -> SettingsScreen(repository, refresh)
                 "more" -> MoreScreen { screen = it }
                 else -> ModulePlaceholder(
                     title = when (screen) {
