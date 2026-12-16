@@ -26,9 +26,8 @@ object PasswordHash {
         val expected = hexToBytes(parts[3])
         val actual = pbkdf2(password, salt, iterations)
         if (actual.size != expected.size) return false
-        var result = 0
-        for (i in actual.indices) result = result or (actual[i] xor expected[i])
-        return result == 0
+        if (!actual.contentEquals(expected)) return false
+        return true
     }
 
     private fun pbkdf2(password: String, salt: ByteArray, iterations: Int): ByteArray {

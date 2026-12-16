@@ -147,8 +147,9 @@ fun InventoryScreen(repository: ChefRepository, refresh: Int) {
                                 supplierId = null
                             )
                             showDialog = false
-                            refresh++
                             message = "Stok ditambahkan"
+                            ingredients = repository.ingredients()
+                            batches = repository.stockBatches()
                         }
                     }
                 }) { Text("Simpan") }

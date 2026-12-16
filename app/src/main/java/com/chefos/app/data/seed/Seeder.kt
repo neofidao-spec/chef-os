@@ -87,7 +87,7 @@ class Seeder(private val db: ChefDatabase) {
                 )
             }
 
-        fun recipe(
+        suspend fun recipe(
             code: String, name: String, category: String, yieldQty: Double, yieldUnit: String,
             prep: Int, cook: Int, loss: Double, lines: List<Triple<String, Double, String>>
         ): Long {
@@ -110,36 +110,36 @@ class Seeder(private val db: ChefDatabase) {
         val chickenRecipe = recipe(
             "RSK-001", "Chicken Grill", "Main", 10.0, "pcs", 20, 35, 0.05,
             listOf(
-                "Ayam" to 2.0 to "kg",
-                "Bawang Merah" to 0.3 to "kg",
-                "Cabai" to 0.1 to "kg",
-                "Minyak Goreng" to 0.2 to "L"
+                Triple("Ayam", 2.0, "kg"),
+                Triple("Bawang Merah", 0.3, "kg"),
+                Triple("Cabai", 0.1, "kg"),
+                Triple("Minyak Goreng", 0.2, "L")
             )
         )
         val beefRecipe = recipe(
             "RSK-002", "Beef Steak", "Main", 8.0, "pcs", 25, 20, 0.03,
             listOf(
-                "Daging Sapi" to 1.6 to "kg",
-                "Bawang Merah" to 0.2 to "kg",
-                "Minyak Goreng" to 0.15 to "L"
+                Triple("Daging Sapi", 1.6, "kg"),
+                Triple("Bawang Merah", 0.2, "kg"),
+                Triple("Minyak Goreng", 0.15, "L")
             )
         )
         val riceRecipe = recipe(
             "RSK-003", "Nasi Goreng Ayam", "Main", 10.0, "pcs", 15, 10, 0.0,
             listOf(
-                "Beras" to 1.5 to "kg",
-                "Telur" to 6.0 to "pcs",
-                "Ayam" to 0.5 to "kg",
-                "Bawang Merah" to 0.2 to "kg"
+                Triple("Beras", 1.5, "kg"),
+                Triple("Telur", 6.0, "pcs"),
+                Triple("Ayam", 0.5, "kg"),
+                Triple("Bawang Merah", 0.2, "kg")
             )
         )
         val soupRecipe = recipe(
             "RSK-004", "Sup Ayam Bayam", "Soup", 10.0, "pcs", 20, 40, 0.02,
             listOf(
-                "Ayam" to 1.5 to "kg",
-                "Bayam" to 0.3 to "kg",
-                "Bawang Putih" to 0.1 to "kg",
-                "Minyak Goreng" to 0.1 to "L"
+                Triple("Ayam", 1.5, "kg"),
+                Triple("Bayam", 0.3, "kg"),
+                Triple("Bawang Putih", 0.1, "kg"),
+                Triple("Minyak Goreng", 0.1, "L")
             )
         )
 
