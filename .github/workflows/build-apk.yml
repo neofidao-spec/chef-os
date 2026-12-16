@@ -20,8 +20,11 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      - name: Compile Kotlin without KSP
+        run: ./gradlew :app:compileDebugKotlin --no-daemon -x kspDebugKotlin --stacktrace
+
       - name: Build debug APK
-        run: ./gradlew clean assembleDebug --no-daemon
+        run: ./gradlew clean assembleDebug --no-daemon --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
