@@ -70,7 +70,7 @@ fun ProductionScreen(repository: ChefRepository, refresh: Int) {
         records = loadedRecords
     }
 
-    val recipeName = { id: Long -> recipes.firstOrNull { it.id == id }?.name ?: "Resep" }
+    val recipeName = { id: Long? -> recipes.firstOrNull { it.id == id }?.name ?: "Resep" }
 
     ScreenScaffold(
         title = "Produksi",
