@@ -511,20 +511,21 @@ class ChefRepository(private val db: ChefDatabase) {
         preferredBatchId: Long? = null
     ): Long = withContext(Dispatchers.IO) {
         val batches = db.stockBatches().byIngredient(ingredientId)
-        val batch: StockBatch = if (preferredBatchId != null) batches.firstOrNull { it.id == preferredBatchId } else batches.sortedBy { it.expiryDate ?: "9999-99-99" }.firstOrNull()
-            ?: return@withContext 0L
-        if (batch.quantity + 0.0001 < quantity) return@withContext 0L
-        val remaining = batch.quantity - quantity
-        if (remaining > 0.001) db.stockBatches().update(batch.copy(quantity = remaining)) else db.stockBatches().delete(batch.id)
+        val batch = if (preferredBatchId != null) batches.firstOrNull { it.id == preferredBatchId } else batches.sortedBy { it.expiryDate ?: "9999-99-99" }.firstOrNull()
+        if (batch == null) return@withContext 0L
+        val target = batch
+        if (target.quantity + 0.0001 < quantity) return@withContext 0L
+        val remaining = target.quantity - quantity
+        if (remaining > 0.001) db.stockBatches().update(target.copy(quantity = remaining)) else db.stockBatches().delete(target.id)
         val unitCost = if (quantity > 0.0) cost / quantity else 0.0
         db.inventoryTransactions().insert(
             InventoryTransaction(
-                0, ingredientId, batch.id, "WASTE", quantity, unit, unitCost, "WASTE", null, reason, Time.now(), recordedBy
+                0, ingredientId, target.id, "WASTE", quantity, unit, unitCost, "WASTE", null, reason, Time.now(), recordedBy
             )
         )
         db.wasteRecords().insert(
             WasteRecord(
-                0, ingredientId, batch.id, quantity, unit, cost, category, reason, station, date, corrective, recordedBy, Time.now()
+                0, ingredientId, target.id, quantity, unit, cost, category, reason, station, date, corrective, recordedBy, Time.now()
             )
         )
     }

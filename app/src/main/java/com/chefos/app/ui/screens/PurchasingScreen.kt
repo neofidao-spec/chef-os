@@ -127,10 +127,10 @@ fun PurchasingScreen(repository: ChefRepository, refresh: Int) {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(po.code, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("${po.orderDate} • ${supplierName(po.supplierId)} • ${po.status}")
+                        Text("${po.orderDate} • ${supplierLabel(po.supplierId)} • ${po.status}")
                         Text("Total: ${Money(total)} • item: ${items.size}")
                         items.forEach { item ->
-                            Text("${ingredientName(item.ingredientId)} • ${item.quantity} ${item.unit} @ ${Money(item.unitPrice)}", style = MaterialTheme.typography.bodySmall)
+                            Text("${ingredientLabel(item.ingredientId)} • ${item.quantity} ${item.unit} @ ${Money(item.unitPrice)}", style = MaterialTheme.typography.bodySmall)
                         }
                         if (po.status != "received") {
                             TextButton(onClick = {
